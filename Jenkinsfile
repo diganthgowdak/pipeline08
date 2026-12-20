@@ -2,34 +2,28 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout Source Code') {
+        stage('Build') {
             steps {
-                echo 'Pulling code from Git repository...'
-                checkout scm
+                sh 'mvn clean compile'
             }
         }
 
-        stage('Build & Execute Script') {
+        stage('Test') {
             steps {
-                echo 'Running first.py...'
-                bat 'python first.py'
+                sh 'mvn test'
             }
         }
 
-        stage('Code Stability Check') {
+        stage('Package') {
             steps {
-                echo 'Verifying pipeline execution...'
-                bat 'echo "Python script executed successfully!"'
+                sh 'mvn package'
             }
         }
-    }
 
-    post {
-        success {
-            echo 'SUCCESS: CI Pipeline completed successfully!'
-        }
-        failure {
-            echo 'FAILURE: Pipeline failed. Check build logs.'
+        stage('Deploy') {
+            steps {
+                echo 'Build ready for deployment'
+            }
         }
     }
 }
